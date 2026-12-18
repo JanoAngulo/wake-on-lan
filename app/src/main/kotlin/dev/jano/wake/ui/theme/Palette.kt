@@ -38,13 +38,15 @@ data class WakePalette(
     val HeroIcon: Color,
     val SnackbarAction: Color,
     /** How far the dome runs before it reaches the background, as a fraction of the header. */
-    val DomeFraction: Float = 1.5f,
+    val DomeFraction: Float = 1.3f,
     val DomeCurved: Boolean = false,
     val DomeRamp: Boolean = true,
     val HeroHaloAlpha: Float = 0f,
     val HeroGlowAlpha: Float = 0.30f,
     val DomeGlowAlpha: Float = 0.26f,
     val IsLight: Boolean = false,
+    private val noticeContainerOverride: Color? = null,
+    private val noticeOutlineOverride: Color? = null,
     private val ringOverride: Color? = null,
     private val heroOnFillOverride: Color? = null,
     private val heroOnIconOverride: Color? = null,
@@ -61,8 +63,9 @@ data class WakePalette(
     val HeroOnIcon: Color get() = heroOnIconOverride ?: SuccessText
 
 
-    val NoticeContainer: Color get() = Warning.copy(alpha = 0.12f).compositeOver(Surface)
-    val NoticeOutline: Color get() = Warning.copy(alpha = 0.28f).compositeOver(Surface)
+    /** Derived from Warning, except where a theme pins its own: Dusk must not shift hue. */
+    val NoticeContainer: Color get() = noticeContainerOverride ?: Warning.copy(alpha = 0.12f).compositeOver(Surface)
+    val NoticeOutline: Color get() = noticeOutlineOverride ?: Warning.copy(alpha = 0.28f).compositeOver(Surface)
 
     /** The snackbar sheet inverts the theme, so these are correct in dark and light alike. */
     val Snackbar: Color get() = OnSurface
@@ -82,6 +85,7 @@ private val Dusk = WakePalette(
     HeroDiscStart = Color(0xFFD3DCF0), HeroDiscEnd = Color(0xFFD3DCF0), HeroIcon = Color(0xFF2A56B4),
     SnackbarAction = Color(0xFF1F4FB0),
     DomeFraction = 1.0f, DomeCurved = true, DomeRamp = false,
+    noticeContainerOverride = Color(0xFF2B2617), noticeOutlineOverride = Color(0xFF4A3F1F),
 )
 
 private val Daylight = WakePalette(

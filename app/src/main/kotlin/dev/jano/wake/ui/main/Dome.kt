@@ -25,6 +25,16 @@ import dev.jano.wake.ui.theme.WakePalette
 /** How tall the dome panel is, given the header it was measured against. */
 fun domeHeightPx(headerHeightPx: Float, fraction: Float): Float = headerHeightPx * fraction
 
+/**
+ * Where the hero's centre sits, measured from the top of the header: the 56 dp top bar,
+ * a 20 dp spacer and half of the 148 dp hero, under the status bar inset.
+ *
+ * It deliberately takes no header height. Everything that grows the header — a caption
+ * wrapping at a large font scale — grows it *below* the hero, so a fraction of the header
+ * walks the glow off the ring while the ring stays put.
+ */
+fun heroCentreYPx(statusBarInsetPx: Float, oneDpPx: Float): Float = statusBarInsetPx + 150f * oneDpPx
+
 private val RAMP = listOf(
     0f to 0f,
     0.24f to 0f,

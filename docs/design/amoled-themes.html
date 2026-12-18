@@ -147,8 +147,8 @@
   <button class="seg" id="fit">Fit to screen</button>
   <span style="width:14px"></span>
   <b>Fade distance</b>
-  <input type="range" id="fade" min="60" max="200" step="5" value="150">
-  <output id="fadeOut">150%</output>
+  <input type="range" id="fade" min="60" max="200" step="5" value="130">
+  <output id="fadeOut">130%</output>
   <span style="flex-basis:100%"></span>
   <b>“On” colour</b>
   <button class="seg" data-ring="green" aria-pressed="false">Green everywhere</button>
@@ -489,7 +489,7 @@ function meta(t, ring) {
 const q = new URLSearchParams(location.search);
 let state = q.get('s') === 'off' ? 'off' : 'on';
 let zoom = parseFloat(q.get('z')) || 0.68;
-let fade = parseInt(q.get('f')) || 150;
+let fade = parseInt(q.get('f')) || 130;
 let ring = q.get('r') || 'accent';
 function render() {
   const on = state === 'on';

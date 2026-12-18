@@ -83,7 +83,9 @@ for a benefit the app does not need. C does not actually work.
 - Cards are a brush, not a flat fill: `linearGradient(176°, Surface → Background)`. This
   needs no extra token.
 - `NoticeContainer` is `Warning` at 12% over `Surface`. `NoticeOutline` is `Warning` at
-  28% over `Surface`. Derived, not stored.
+  28% over `Surface`. Derived, except in Dusk, which pins its shipped `#2B2617` and
+  `#4A3F1F`: the derivation turns its warm olive into a cool blue-grey, and goal 4 says
+  Dusk looks exactly as it does today.
 - `Snackbar` is `OnSurface` and its text is `Background`. The sheet inverts the theme, so
   this is correct in both dark themes and Daylight without a special case.
 - `SnackbarAction` cannot be derived. It sits on the inverted sheet, so a dark theme needs
@@ -122,7 +124,7 @@ Shape and behaviour, also per palette:
 
 | Property | Dusk | Daylight | The six AMOLED |
 |---|---|---|---|
-| `domeFraction` | 1.0 | 1.0 | 1.5 |
+| `domeFraction` | 1.0 | 1.0 | 1.3 |
 | `domeCurved` | true | true | false |
 | `domeRamp` | false | true | true |
 | `heroOnFill` | `Ring` @ 10% | `#FFFFFF` opaque | `Ring` @ 10% |
@@ -221,7 +223,9 @@ A `@Composable` getter cannot be read from a non-composable scope. These must ch
 
 ### 8.3 The dome
 
-The gradient dissolves into the page over `domeFraction` of the header's height. For the
+The gradient dissolves into the page over `domeFraction` of the header. For the AMOLED six
+that is 130%, so the panel is a third again as tall as the header and the cards sit on its
+tail. For Dusk and Daylight it is 100%, with the curved bottom edge kept.
 AMOLED six that is 150%, so the panel is half again as tall as the header and the cards
 sit on its tail. For Dusk and Daylight it is 100%, with the curved bottom edge kept.
 
@@ -285,13 +289,15 @@ theme needs.
 
 ### 8.7 First frame
 
-`MainActivity` composes `WakeTheme {}` above the only place the store is read, and the
-store resolves asynchronously, so the first frame has no theme.
+DataStore answers asynchronously, and `onCreate` runs again on every rotation, process
+death and system dark-mode toggle. Holding the window blank until the store answers would
+show the XML background each time — navy, under a Daylight or AMOLED theme.
 
-Set `android:windowBackground` to `#FF0F1728`, the Dusk navy, since Dusk is the default
-and the most likely theme. Hold the window on that background until the stored theme
-arrives, rather than drawing Dusk and swapping. The wait is one DataStore read and the
-splash already covers it. Do not render a theme and then change it, which reads as a flash.
+So the chosen id is mirrored into `SharedPreferences`, which `onCreate` can read at once.
+`MainActivity` resolves that mirror first, sets the bar style and `window` background from
+it, and seeds the composition with it, then follows DataStore once it answers. DataStore
+stays the source of truth; the mirror only decides frame zero. `android:windowBackground`
+stays Dusk navy for the very first launch of a fresh install, which starts on Dusk anyway.
 
 ### 8.8 Settings UI
 
@@ -352,7 +358,7 @@ All settled on 2026-12-18, each against a mockup at real device scale.
 | Decision | Outcome |
 |---|---|
 | Dome shape | The gradient dissolves into the page rather than ending at a curve. |
-| Fade distance | 150% of the header, for the AMOLED six. |
+| Fade distance | 130% of the header, for the AMOLED six. Set to 150% from the mockup, lowered after seeing it on a real device, whose header is taller than the mockup assumed. |
 | "On" colour | The theme accent, shared by the ring, its glow and every OK pill. |
 | Does Dusk survive | Yes, unchanged, and it stays the default. Nobody is moved off it. |
 | A light theme | Yes — Daylight, one theme, pale header. |
