@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake — AMOLED theme preview</title>
+<meta name="claude:search" content="A colour preview for an Android app called Wake, which turns a PC on and off over Wi-Fi. It shows nine themes on phone mockups drawn at real 412x891 dp size: the current navy Dusk theme, two light variants called Daylight, and six true-black AMOLED themes named Midnight, Carbon, Abyss, Nebula, Ember and Moss. A slider sets how far the header gradient fades into the page, a switch decides what colour the power ring uses when the PC is on, and buttons flip the mockups between on and off and change the zoom. Each theme lists its colour swatches with hex codes and contrast ratios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#e8eefa; --mut:#8c97ad; --line:#1d2230; --panel:#0b0d13; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background:#07080c; color:var(--ink);
+    font-family:'Manrope', system-ui, sans-serif;
+    font-feature-settings:'tnum';
+    padding: 28px 28px 80px;
+  }
+  h1 { font-size:26px; font-weight:700; margin:0 0 6px; letter-spacing:-.4px; }
+  .sub { color:var(--mut); font-size:14px; font-weight:500; margin:0 0 22px; max-width:720px; line-height:1.55; }
+  .bar {
+    position:sticky; top:0; z-index:50; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    background:rgba(7,8,12,.92); backdrop-filter:blur(10px);
+    border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:26px;
+  }
+  .bar b { font-size:13px; font-weight:700; color:var(--mut); margin-right:2px; }
+  button.seg {
+    font:600 13px 'Manrope', sans-serif; color:var(--mut); background:#10131c;
+    border:1px solid var(--line); border-radius:9px; padding:7px 13px; cursor:pointer;
+  }
+  button.seg[aria-pressed="true"] { background:#e8eefa; color:#0b0d13; border-color:#e8eefa; }
+  input[type=range] { width:190px; accent-color:#7be3ae; }
+  output { font:700 13px 'Manrope', sans-serif; color:#7be3ae; min-width:46px; }
+  .hint { font-size:12px; font-weight:500; color:#5e6676; }
+  .theme { margin-bottom:34px; border-top:1px solid var(--line); padding-top:22px;
+           display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .meta { flex:1; min-width:300px; max-width:560px; }
+  .meta h2 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-.3px; }
+  .meta .blurb { color:var(--mut); font-size:14px; font-weight:500; line-height:1.55; margin:0 0 16px; }
+  .sw { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:7px; margin:0 0 16px; }
+  .sw div { border-radius:9px; overflow:hidden; border:1px solid var(--line);
+            font-size:9.5px; font-weight:600; letter-spacing:.2px; }
+  .sw div span { display:block; height:34px; }
+  .sw div i { display:block; font-style:normal; padding:5px 6px; background:var(--panel); color:var(--mut); line-height:1.35; }
+  .sw div i b { display:block; color:var(--ink); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+  .slot { display:flex; flex-direction:column; gap:9px; }
+  .slot .cap { font-size:12.5px; font-weight:700; color:var(--mut); letter-spacing:.3px; }
+  .slot .cap em { font-style:normal; color:var(--ink); }
+  .a11y { font-size:11.5px; font-weight:600; color:var(--mut); line-height:1.95; }
+  .a11y span { white-space:nowrap; margin-right:14px; }
+  .a11y .ok { color:#5bd69a; } .a11y .bad { color:#ff8fa3; }
+
+  /* ---- phone shell : true 412 x 891 dp ---- */
+  .frameWrap { width:calc(412px * var(--z)); height:calc(891px * var(--z)); }
+  .frame {
+    width:412px; height:891px; transform-origin:top left; transform:scale(var(--z));
+    border-radius:34px; overflow:hidden; position:relative;
+    background:var(--bg); box-shadow:0 0 0 1px #20242e, 0 18px 50px rgba(0,0,0,.65);
+  }
+  .scroll { position:absolute; inset:0; overflow:hidden; }
+  .stack { position:relative; }
+
+  /* header */
+  .hdr { position:relative; width:412px; z-index:1; }
+  /* the dome sits behind everything and runs as far down as the fade slider says */
+  .domePanel { position:absolute; top:0; left:0; width:412px; z-index:0; overflow:hidden; }
+  .domePanel.curved { border-radius:0 0 50% 50% / 0 0 40px 40px; }
+  .domeLayer { position:absolute; inset:0; }
+  .statusbar { height:40px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:13px; font-weight:600; color:#fff; opacity:.92; }
+  .topbar { height:56px; display:flex; align-items:center; padding:0 4px 0 12px; }
+  .devname { flex:1; display:flex; align-items:center; gap:4px; padding:8px 12px; font-size:22px; font-weight:700; letter-spacing:-.2px; color:#fff; }
+  .gear { width:48px; height:48px; display:grid; place-items:center; }
+
+  .heroWrap { display:grid; place-items:center; }
+  .hero { width:148px; height:148px; border-radius:50%; display:grid; place-items:center; position:relative; }
+  .heroGlow { position:absolute; width:222px; height:222px; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); }
+  .caption { text-align:center; font-size:16px; font-weight:500; color:#fff; padding:0 24px; }
+
+  /* cards */
+  .card { margin:0 16px; border-radius:24px; border:1px solid var(--outline);
+          background:linear-gradient(176deg, var(--surface) 0%, var(--bg) 115%);
+          position:relative; z-index:1; }
+  .acts, .netHead { position:relative; z-index:1; }
+  .row { min-height:56px; display:flex; align-items:center; padding:8px 20px; }
+  .rlabel { width:128px; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:500; color:var(--muted); flex:none; }
+  .rval { margin-left:12px; display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; color:var(--onsurf); }
+  .rval .sec { font-size:14px; font-weight:500; color:var(--muted); }
+  .div { height:1px; background:var(--outline); }
+
+  .pill { min-height:30px; display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:14px; font-weight:700; }
+
+  .acts { padding:20px 16px 0; display:flex; flex-direction:column; gap:20px; }
+  .tapRow { display:flex; gap:12px; }
+  .tap { flex:1; min-height:60px; border-radius:20px; border:1px solid var(--outline); background:var(--surface);
+         display:flex; align-items:center; gap:12px; padding:0 20px; font-size:16px; font-weight:600; color:var(--onsurf); }
+  .tap.off { color:var(--muted); }
+  .slides { display:flex; flex-direction:column; gap:12px; }
+  .slide { height:60px; border-radius:20px; display:flex; align-items:center; padding:4px; position:relative; }
+  .thumb { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; flex:none; }
+  .slideTxt { flex:1; text-align:center; font-size:16px; font-weight:600; padding-right:52px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .chev { display:flex; }
+  .chev svg { margin-left:-5px; }
+
+  .netHead { display:flex; align-items:center; justify-content:space-between; padding:32px 20px 10px 24px; min-height:32px; }
+  .netHead span { font-size:15px; font-weight:700; color:var(--muted); }
+
+  /* OPEN 1 — the brand colour away from the main screen */
+  .brands { display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  .bslot { flex:1; min-width:230px; }
+  .bcap { font-size:11px; font-weight:700; color:var(--mut); letter-spacing:.3px; margin-bottom:6px; }
+  .bcap em { font-style:normal; color:#5e6676; margin-left:7px; font-weight:600; }
+  .bpanel { border:1px solid; border-radius:18px; padding:14px; font-family:'Manrope',sans-serif; }
+  .blabel { font-size:12px; font-weight:700; margin-bottom:5px; }
+  .bfield { border:1.5px solid; border-radius:12px; height:42px; display:flex; align-items:center;
+            padding:0 12px; font-size:15px; font-weight:600; gap:1px; }
+  .bcaret { width:2px; height:18px; display:inline-block; }
+  .brow { display:flex; gap:9px; align-items:center; margin-top:11px; }
+  .bbtn { height:38px; border-radius:12px; padding:0 20px; display:grid; place-items:center; font-size:14px; font-weight:600; }
+  .bchip { width:38px; height:38px; border:1px solid; border-radius:11px; display:grid; place-items:center; }
+  .bsteps { display:flex; gap:7px; align-items:center; margin-top:12px; }
+  .bstep { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .bstepLbl { font-size:12px; font-weight:600; margin-left:4px; }
+
+  @media (max-width: 760px) {
+    body { padding:16px 12px 60px; }
+    .theme { gap:16px; }
+    .meta { min-width:0; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Wake — AMOLED themes</h1>
+<p class="sub"><b>Dusk</b> is today's app, unchanged, and stays the default. <b>Daylight</b> is its light counterpart. The six <b>AMOLED</b> themes sit on pure black, and their gradient dissolves into the page over 150% of the header. <b>Fade distance</b> moves that for the AMOLED six only; Dusk and Daylight keep their curved header edge. The <b>“On” colour</b> switch decides what the power ring, its glow and every OK pill use. Every phone is drawn at the real 412 × 891 dp of an S26 Ultra, so sizes and weights match the app.</p>
+
+<div class="bar">
+  <b>PC state</b>
+  <button class="seg" data-state="on" aria-pressed="true">On</button>
+  <button class="seg" data-state="off" aria-pressed="false">Off</button>
+  <span style="width:14px"></span>
+  <b>Size</b>
+  <button class="seg" data-zoom="0.52" aria-pressed="false">52%</button>
+  <button class="seg" data-zoom="0.68" aria-pressed="true">68%</button>
+  <button class="seg" data-zoom="1" aria-pressed="false">100%</button>
+  <button class="seg" id="fit">Fit to screen</button>
+  <span style="width:14px"></span>
+  <b>Fade distance</b>
+  <input type="range" id="fade" min="60" max="200" step="5" value="150">
+  <output id="fadeOut">150%</output>
+  <span style="flex-basis:100%"></span>
+  <b>“On” colour</b>
+  <button class="seg" data-ring="green" aria-pressed="false">Green everywhere</button>
+  <button class="seg" data-ring="tuned" aria-pressed="false">Tuned per theme</button>
+  <button class="seg" data-ring="accent" aria-pressed="true">Full theme accent</button>
+  <span class="hint">the ring, its glow and every OK pill move together</span>
+</div>
+
+<div id="out"></div>
+
+<script>
+/* ------------------------------------------------------------------ *
+ *  Palettes. Every theme sits on #000000. `dome` is the unlit header
+ *  gradient, `domeOn` the lit one; both fade to #000 in variant A.
+ * ------------------------------------------------------------------ */
+const THEMES = [
+  {
+    key:'dusk', name:'Dusk', group:'Default',
+    blurb:'What the app ships today, unchanged. Navy, not black. Keeps its curved header edge and stops the gradient at the header.',
+    bg:'#0F1728', surface:'#18223A', outline:'#26345A', onsurf:'#E8EEFA', muted:'#A3B1CC',
+    accent:'#5BD69A', domeA:'#111A31', domeB:'#26385F', domeOnA:'#1C2C55', domeOnB:'#3A62AE',
+    success:'#5BD69A', successText:'#7BE3AE', warning:'#F5C26B', neutral:'#B9C6E0',
+    tuned:'#5BD69A', tunedText:'#7BE3AE', accentText:'#7BE3AE',
+    danger:'#FF9A9A', dangerBg:'#33192A', dangerLine:'#55283B',
+    discA:'#D3DCF0', discB:'#D3DCF0', discIcon:'#2A56B4',
+    onDome:'#FFFFFF', curved:true, fade:100, ramp:false,
+  },
+  {
+    key:'daylight', name:'Daylight', group:'Light',
+    blurb:'Dusk by day. The disc lifts to white so the emerald ring has a clean backdrop, with a soft halo outside it standing in for a glow.',
+    onDiscFill:'#FFFFFF', onIcon:'#0E9F6E', ringColor:'#0E9F6E', haloAlpha:0.12,
+    domeGlowAlpha:0.05, glowAlpha:0.10,
+    bg:'#F4F6FB', surface:'#FFFFFF', outline:'#DDE4F1', onsurf:'#16203A', muted:'#5D6B88',
+    accent:'#077A52', domeA:'#E8EEFB', domeB:'#C7D6F2', domeOnA:'#EDF3FE', domeOnB:'#CFE0F9',
+    success:'#077A52', successText:'#066646', warning:'#B45309', neutral:'#64748B',
+    tuned:'#077A52', tunedText:'#066646', accentText:'#066646',
+    danger:'#C2253C', dangerBg:'#FDECEF', dangerLine:'#F3C6CE',
+    discA:'#2A56B4', discB:'#1C3F8C', discIcon:'#FFFFFF',
+    onDome:'#16203A', ring:'#0A8C5E', ringText:'#0A8C5E', curved:true, fade:100,
+    fillAlpha:0.16,
+  },
+  {
+    key:'midnight', name:'Midnight', group:'AMOLED',
+    blurb:'Deep indigo. The AMOLED sibling of today’s Dusk — closest to what you ship now.',
+    bg:'#000000', surface:'#080B16', outline:'#1B2440', onsurf:'#E9EEFB', muted:'#929FBF',
+    accent:'#8FABFF', domeA:'#0B1130', domeB:'#1B2A6B', domeOnA:'#16255E', domeOnB:'#3F63C8',
+    success:'#5BD69A', successText:'#7BE3AE', warning:'#F5C26B', neutral:'#B9C6E0',
+    tuned:'#5BD69A', tunedText:'#7BE3AE', accentText:'#B3C6FF',
+    danger:'#FF8FA3', dangerBg:'#1B0A12', dangerLine:'#3D1626',
+    discA:'#D7E0F7', discB:'#9DB3EA', discIcon:'#1B2E73',
+  },
+  {
+    key:'carbon', name:'Carbon',
+    blurb:'Graphite and cool silver. No hue at all — the quietest, and the one that ages best.',
+    bg:'#000000', surface:'#0A0A0C', outline:'#23252C', onsurf:'#F2F3F5', muted:'#9A9DA6',
+    accent:'#E9EEF7', domeA:'#121318', domeB:'#393D47', domeOnA:'#24262E', domeOnB:'#6E7384',
+    success:'#5BD69A', successText:'#7BE3AE', warning:'#F0C475', neutral:'#B6B9C2',
+    tuned:'#6FE3A6', tunedText:'#8FEDBD', accentText:'#F4F7FC',
+    danger:'#FF9393', dangerBg:'#160A0A', dangerLine:'#3A1E1E',
+    discA:'#E8EAEF', discB:'#A9AEB8', discIcon:'#15161A',
+  },
+  {
+    key:'abyss', name:'Abyss',
+    blurb:'Deep teal into cyan. Cold and technical — the gradient reads like water under ice.',
+    bg:'#000000', surface:'#04100F', outline:'#113632', onsurf:'#E4F5F2', muted:'#86A9A4',
+    accent:'#2FD4C4', domeA:'#04161A', domeB:'#0B3E4A', domeOnA:'#0A373F', domeOnB:'#1D8E9E',
+    success:'#3DE0B0', successText:'#6FEFC8', warning:'#F2C46B', neutral:'#A8C4C0',
+    tuned:'#2FE0BE', tunedText:'#6BF0D5', accentText:'#6FE6DA',
+    danger:'#FF8E9E', dangerBg:'#180A10', dangerLine:'#3C1A24',
+    discA:'#D2F1EC', discB:'#8FD6CE', discIcon:'#042B28',
+  },
+  {
+    key:'nebula', name:'Nebula',
+    blurb:'Violet bleeding into magenta. The boldest of the six, and the most gradient-forward.',
+    bg:'#000000', surface:'#0C0714', outline:'#2B1B47', onsurf:'#F0E9FB', muted:'#A396BE',
+    accent:'#BE8FFF', domeA:'#110925', domeB:'#3A1268', domeOnA:'#200C45', domeOnB:'#6B2BAE',
+    success:'#5BD69A', successText:'#7BE3AE', warning:'#F5C26B', neutral:'#C0B4D8',
+    tuned:'#6BE4B4', tunedText:'#92EFC9', accentText:'#D2B1FF',
+    danger:'#FF8FB0', dangerBg:'#1B0912', dangerLine:'#3F1728',
+    discA:'#E6DAFB', discB:'#B9A3EE', discIcon:'#2B1060',
+  },
+  {
+    key:'ember', name:'Ember',
+    blurb:'Crimson into burnt orange. Warm. Danger shifts to a cool rose so Shut down still separates.',
+    bg:'#000000', surface:'#120806', outline:'#3B1C14', onsurf:'#FBEDE8', muted:'#BE9B90',
+    accent:'#FF6F52', domeA:'#1C0804', domeB:'#6B1F0D', domeOnA:'#3F0F07', domeOnB:'#A7451A',
+    success:'#5BD69A', successText:'#7BE3AE', warning:'#FFD166', neutral:'#D4B3A8',
+    tuned:'#9BE05C', tunedText:'#B8EB86', accentText:'#FF9A85',
+    danger:'#FF9BB5', dangerBg:'#1C0711', dangerLine:'#431927',
+    discA:'#FBDED3', discB:'#EDB49E', discIcon:'#5A1B0A',
+  },
+  {
+    key:'moss', name:'Moss',
+    blurb:'Forest into lime. The “on” ring goes bright lime so it still punches off the dark dome.',
+    bg:'#000000', surface:'#060F07', outline:'#1B3719', onsurf:'#ECF6E9', muted:'#93AC8E',
+    accent:'#A3E635', domeA:'#08190A', domeB:'#245420', domeOnA:'#143A14', domeOnB:'#46992F',
+    success:'#A8E85C', successText:'#C6F56E', warning:'#F5C26B', neutral:'#B3C7AE',
+    tuned:'#A8E85C', tunedText:'#C6F56E', accentText:'#BFF06B',
+    danger:'#FF8FA3', dangerBg:'#1A0A10', dangerLine:'#3D1724',
+    discA:'#E5F4D8', discB:'#B6DC98', discIcon:'#14330F',
+  },
+];
+
+/* ---------------- icons (traced from WakeIcons) ---------------- */
+const I = {
+  power:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>`,
+  gear:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .33 1.78l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.78-.33 1.6 1.6 0 0 0-1 1.47V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1.05-1.47 1.6 1.6 0 0 0-1.78.33l-.06.06A2 2 0 1 1 4.4 16.99l.06-.06a1.6 1.6 0 0 0 .33-1.78 1.6 1.6 0 0 0-1.47-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.47-1.05 1.6 1.6 0 0 0-.33-1.78l-.06-.06A2 2 0 1 1 7.01 4.4l.06.06a1.6 1.6 0 0 0 1.78.33H9a1.6 1.6 0 0 0 1-1.47V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.47 1.6 1.6 0 0 0 1.78-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.33 1.78V9a1.6 1.6 0 0 0 1.47 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.47 1z"/></svg>`,
+  globe:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>`,
+  pulse:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-6 3.5 12 2.5-7 1.5 3H21"/></svg>`,
+  moon:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>`,
+  lock:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8.2 10.5V7.8a3.8 3.8 0 1 1 7.6 0v2.7"/></svg>`,
+  reboot:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.2V9h-4.8"/></svg>`,
+  check:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>`,
+  chev:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`,
+  down:(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>`,
+};
+
+/* ---------------- colour maths ---------------- */
+const hex2rgb = h => { h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+const lum = h => { const c=hex2rgb(h).map(v=>{v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4);}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+const ratio = (a,b) => { const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); };
+const rgba = (h,a) => { const [r,g,b]=hex2rgb(h); return `rgba(${r},${g},${b},${a})`; };
+const over = (fg,a,bgHex) => { const f=hex2rgb(fg), b=hex2rgb(bgHex); return '#'+f.map((v,i)=>Math.round(v*a+b[i]*(1-a)).toString(16).padStart(2,'0')).join(''); };
+
+/* Two light colours can sit at the same luminance and still be obvious apart, so a WCAG
+   ratio says nothing useful about them. Hue and saturation do. */
+function hsl(h) {
+  const [r,g,b] = hex2rgb(h).map(v=>v/255);
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn;
+  const l = (mx+mn)/2;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2*l - 1));
+  let hu = mx===r ? ((g-b)/d + (g<b?6:0)) : mx===g ? ((b-r)/d + 2) : ((r-g)/d + 4);
+  return [hu*60, s, l];
+}
+const hueGap = (a,b) => { const d = Math.abs(hsl(a)[0] - hsl(b)[0]) % 360; return Math.min(d, 360-d); };
+/* Chroma, not HSL saturation: HSL drives saturation towards 1 as a colour nears white,
+   so a near-white would claim to be vividly coloured. Chroma stays honest. */
+const chroma = h => { const v = hex2rgb(h); return (Math.max(...v) - Math.min(...v)) / 255; };
+
+/* ---------------- one phone ---------------- */
+/** Header content is 360 dp tall. `fade` is how far the dome runs, as a % of that. */
+const HDR = 360;
+
+/** The "it is alive" colour. Ring, hero glow and every OK pill share it, so they cannot disagree. */
+function signalOf(t, ring) {
+  if (ring === 'accent') return [t.accent, t.accentText];
+  if (ring === 'tuned')  return [t.tuned,  t.tunedText];
+  return [t.success, t.successText];
+}
+
+function phone(t, fadeArg, on, ring) {
+  const [sigCard, sigText] = signalOf(t, ring);
+  // The hero sits on the dome, the pills sit on cards. In a light theme those are
+  // opposite backgrounds, so the ring needs its own colour.
+  const sig     = t.ring || sigCard;
+  const onDome  = t.onDome || '#FFFFFF';
+  const fade    = t.fade ?? fadeArg;
+  const curved  = t.curved ?? (fade <= 105);
+  // The dissolve into the page is what makes a theme AMOLED. A solid band clipped by the
+  // curve is what Dusk does today, and what a deep header on a light page needs.
+  const ramp    = t.ramp ?? true;
+  const [br,bg_,bb] = hex2rgb(t.bg);
+  const toBg = a => `rgba(${br},${bg_},${bb},${a})`;
+  // On black, a thin ring plus a glow is enough to say "lit". On paper there is no glow
+  // to give, so the fill does the work and the halo is softer.
+  const fillA  = t.fillAlpha ?? .10;
+  const glowA  = t.glowAlpha ?? .30;
+  const domeGA = t.domeGlowAlpha ?? .26;
+  const discBg = on ? (t.onDiscFill || rgba(sig,fillA)) : `linear-gradient(160deg, ${t.discA}, ${t.discB})`;
+  const icon   = on ? (t.onIcon || t.ringText || sigText) : t.discIcon;
+  const border = on ? `${t.ringWidth || 3}px solid ${t.ringColor || sig}` : '3px solid transparent';
+  // On paper there is no glow to give, so a translucent outer ring stands in for one.
+  const outer  = on ? (t.haloAlpha ? rgba(sig, t.haloAlpha) : 'transparent') : rgba(onDome,.12);
+
+  // The dome: a gradient panel that dissolves into #000 over its whole length.
+  // Past 105% the curved bottom edge would cut a visible notch, so it goes away.
+  const domeH  = Math.round(HDR * fade / 100);
+  const grad = on
+    ? `linear-gradient(160deg, ${t.domeOnA} 0%, ${t.domeOnB} 100%)`
+    : `linear-gradient(160deg, ${t.domeA} 0%, ${t.domeB} 100%)`;
+  const domeHTML = `
+    <div class="domePanel ${curved?'curved':''}" style="height:${domeH}px">
+      <div class="domeLayer" style="background:${grad}"></div>
+      ${ramp ? `<div class="domeLayer" style="background:linear-gradient(to bottom, ${toBg(0)} 0%, ${toBg(0)} 24%, ${toBg(.45)} 58%, ${toBg(.85)} 84%, ${toBg(1)} 100%)"></div>` : ''}
+      ${on ? `<div class="domeLayer" style="background:radial-gradient(circle 250px at 206px 190px, ${rgba(sig,domeGA)} 0%, transparent 100%)"></div>` : ''}
+    </div>`;
+
+  const capTxt = on ? 'On for 2h 14m' : 'Tap to wake';
+  const capCol = onDome, nameCol = onDome;
+
+  const respPill = on
+    ? `<span class="pill" style="background:${rgba(sigText,.13)};border:1px solid ${rgba(sigText,.38)};color:${sigText}">2 ms</span><span class="sec">steady</span>`
+    : `<span class="pill" style="background:${rgba(t.neutral,.13)};border:1px solid ${rgba(t.neutral,.38)};color:${t.neutral}">Off</span><span class="sec">since 15:24</span>`;
+
+  const slide = (label, ic) => on ? `
+    <div class="slide" style="background:${t.dangerBg};border:1px solid ${t.dangerLine}">
+      <div class="thumb" style="background:${t.danger}">${I[ic](24,t.dangerBg)}</div>
+      <div class="slideTxt" style="color:${t.danger}">Slide to ${label}
+        <span class="chev">${I.chev(14,rgba(t.danger,.75))}${I.chev(14,rgba(t.danger,.5))}${I.chev(14,rgba(t.danger,.3))}</span></div>
+    </div>` : `
+    <div class="slide" style="background:${t.surface};border:1px solid ${t.outline}">
+      <div class="thumb" style="background:${t.outline}">${I[ic](24,t.muted)}</div>
+      <div class="slideTxt" style="color:${t.muted}">Slide to ${label}
+        <span class="chev">${I.chev(14,rgba(t.muted,.5))}${I.chev(14,rgba(t.muted,.33))}${I.chev(14,rgba(t.muted,.2))}</span></div>
+    </div>`;
+
+  return `
+<div class="frameWrap"><div class="frame" style="
+   --bg:${t.bg};--surface:${t.surface};--outline:${t.outline};--onsurf:${t.onsurf};--muted:${t.muted}">
+  <div class="scroll"><div class="stack">
+    ${domeHTML}
+    <div class="hdr">
+      <div class="statusbar" style="color:${onDome}"><span>16:03</span><span>Wi-Fi</span></div>
+      <div class="topbar">
+        <div class="devname" style="color:${nameCol}">MY-PC ${I.down(18, rgba(onDome,.8))}</div>
+        <div class="gear">${I.gear(22, nameCol)}</div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="heroWrap"><div class="hero" style="background:${discBg};border:${border};box-shadow:0 0 0 5px ${outer}, 0 0 0 10px ${outer}">
+        ${on? `<div class="heroGlow" style="background:radial-gradient(circle, ${rgba(sig,glowA)} 0%, transparent 65%)"></div>`:''}
+        <div style="position:relative">${I.power(56, icon)}</div>
+      </div></div>
+      <div style="height:22px"></div>
+      <div class="caption" style="color:${capCol}">${capTxt}</div>
+      <div style="height:52px"></div>
+    </div>
+
+    <div style="height:20px"></div>
+    <div class="card">
+      <div class="row"><div class="rlabel">${I.globe(20,t.muted)}IP address</div><div class="rval">192.168.1.14</div></div>
+      <div class="div"></div>
+      <div class="row"><div class="rlabel">${I.pulse(20,t.muted)}Response</div><div class="rval">${respPill}</div></div>
+    </div>
+
+    <div class="acts">
+      <div class="tapRow">
+        <div class="tap ${on?'':'off'}">${I.moon(22, on?t.onsurf:t.muted)}Sleep</div>
+        <div class="tap ${on?'':'off'}">${I.lock(22, on?t.onsurf:t.muted)}Lock</div>
+      </div>
+      <div class="slides">${slide('reboot','reboot')}${slide('shut down','power')}</div>
+    </div>
+
+    <div class="netHead">
+      <span>Network</span>
+      <span class="pill" style="background:${rgba(sigText,.13)};border:1px solid ${rgba(sigText,.38)};color:${sigText}">${I.check(16,sigText)}Same subnet</span>
+    </div>
+    <div class="card">
+      <div class="row"><div class="rlabel">Subnet</div><div class="rval">192.168.1.0/24</div></div>
+      <div class="div"></div>
+      <div class="row"><div class="rlabel">This phone</div><div class="rval">192.168.1.31</div></div>
+      <div class="div"></div>
+      <div class="row"><div class="rlabel">PC MAC</div><div class="rval">0A:1B:2C:3D:4E:5F</div></div>
+    </div>
+  </div></div>
+</div></div>`;
+}
+
+/**
+ * Two ways the "on" ring can fail. It can stop looking lit, and read as the grey
+ * dim state the app already uses for Away and Checking. Or it can drift into the
+ * warning amber. A hued ring passes the first on saturation. A white-hot ring
+ * passes it on sheer brightness against that grey, which is why either will do.
+ */
+const mixHex = (a,b,k) => { const A=hex2rgb(a), B=hex2rgb(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join(''); };
+
+function ringChecks(t, sigCard) {
+  const sig = t.ringColor || t.ring || sigCard;
+  const c = chroma(sig), lum = ratio(sig, t.neutral), gap = hueGap(sig, t.warning);
+  const lit = c >= 0.25 || lum >= 1.35;
+  const how = c >= 0.25 ? Math.round(c*100) + '% chroma'
+                        : lum.toFixed(2) + '× brighter than the dim grey';
+  // What the ring's inner edge actually sits on: the lit disc fill, composited over the
+  // lit dome. One rule for every theme, opaque fill or tint. The looser reading, against
+  // the bare dome, passes rings that in fact sit against a fill tinted towards them.
+  const domeMid = mixHex(t.domeOnA, t.domeOnB, 0.5);
+  const fillA   = t.onDiscFill ? 1 : (t.fillAlpha ?? .10);
+  const backdrop = mixHex(domeMid, t.onDiscFill || sig, fillA);
+  const onBack  = ratio(sig, backdrop);
+  const iconOk  = t.onIcon ? ratio(t.onIcon, backdrop) : null;
+  return [
+    ['“on” reads as lit', lit, how],
+    ['“on” apart from warning', gap >= 30, Math.round(gap) + '°'],
+    ['ring on its disc fill', onBack >= 3, onBack.toFixed(2) + ':1'],
+    ...(iconOk ? [['icon on its disc fill', iconOk >= 3, iconOk.toFixed(2) + ':1']] : []),
+  ].map(([n,pass,val]) => `<span class="${pass?'ok':'bad'}">${pass?'✓':'✗'} ${n} ${val}</span>`).join('');
+}
+
+/**
+ * The 16 places that read HeroDisc as a flat brand colour, none of which are on the
+ * main screen: the pairing text field, the filled button, the setup guide's step
+ * circles, the icon chips. Drawn with whichever colour OPEN 1 settles on.
+ */
+function brandStrip(t, brand, title) {
+  const onBrand = t.bg;
+  return `
+<div class="bslot">
+  <div class="bcap">${title}<em>${brand.toUpperCase()}</em></div>
+  <div class="bpanel" style="background:${t.surface};border-color:${t.outline}">
+    <div class="blabel" style="color:${brand}">Pairing code</div>
+    <div class="bfield" style="border-color:${brand};background:${t.bg}">
+      <span style="color:${t.onsurf}">428 193</span><span class="bcaret" style="background:${brand}"></span>
+    </div>
+    <div class="brow">
+      <div class="bbtn" style="background:${brand};color:${onBrand}">Pair</div>
+      <div class="bchip" style="background:${rgba(brand,.14)};border-color:${rgba(brand,.34)}">${I.lock(16, brand)}</div>
+    </div>
+    <div class="bsteps">
+      ${[1,2,3].map(n=>`<span class="bstep" style="background:${brand};color:${onBrand}">${n}</span>`).join('')}
+      <span class="bstepLbl" style="color:${t.muted}">Setup guide</span>
+    </div>
+  </div>
+</div>`;
+}
+
+/* ---------------- swatches + contrast ---------------- */
+function meta(t, ring) {
+  const [sig, sigText] = signalOf(t, ring);
+  const sw = [
+    ['bg', t.bg], ['surface', t.surface], ['outline', t.outline],
+    ['text', t.onsurf], ['muted', t.muted], ['accent', t.accent],
+    ['“on” ring', t.ringColor || t.ring || sig], ['warning', t.warning], ['danger', t.danger],
+  ].map(([n,c]) => `<div><span style="background:${c}"></span><i><b>${n}</b>${c.toUpperCase()}</i></div>`).join('');
+
+  const checks = [
+    ['text on card', ratio(t.onsurf, t.surface), 4.5],
+    ['muted on card', ratio(t.muted, t.surface), 4.5],
+    ['OK pill on card', ratio(sigText, over(sigText,.13,t.surface)), 4.5],
+    ['danger on its fill', ratio(t.danger, t.dangerBg), 4.5],
+  ].map(([n,r,min]) => `<span class="${r>=min?'ok':'bad'}">${r>=min?'✓':'✗'} ${n} ${r.toFixed(1)}:1</span>`).join('')
+   + ringChecks(t, sig);
+
+  return `<div class="sw">${sw}</div><div class="a11y">${checks}</div>`;
+}
+
+/* ---------------- render ---------------- */
+const q = new URLSearchParams(location.search);
+let state = q.get('s') === 'off' ? 'off' : 'on';
+let zoom = parseFloat(q.get('z')) || 0.68;
+let fade = parseInt(q.get('f')) || 150;
+let ring = q.get('r') || 'accent';
+function render() {
+  const on = state === 'on';
+  const only = q.get('only');
+  const list = only ? THEMES.filter(t => only.split(',').includes(t.key)) : THEMES;
+  document.getElementById('out').innerHTML = list.map(t => `
+    <section class="theme">
+      <div class="slot">${phone(t, fade, on, ring)}</div>
+      <div class="meta"><h2>${t.name}</h2><p class="blurb">${t.blurb}</p>${meta(t, ring)}
+        <div class="brands">
+          ${brandStrip(t, t.ringColor || t.ring || signalOf(t, ring)[0], 'Brand = theme accent')}
+          ${brandStrip(t, t.discA, 'Brand = pale, as today')}
+        </div>
+      </div>
+    </section>`).join('');
+  document.documentElement.style.setProperty('--z', zoom);
+  document.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', parseFloat(x.dataset.zoom) === zoom));
+  document.querySelectorAll('[data-state]').forEach(x => x.setAttribute('aria-pressed', x.dataset.state === state));
+  document.getElementById('fadeOut').textContent = fade + '%';
+  document.querySelectorAll('[data-ring]').forEach(x => x.setAttribute('aria-pressed', x.dataset.ring === ring));
+}
+document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => {
+  state = b.dataset.state;
+  document.querySelectorAll('[data-state]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { zoom = parseFloat(b.dataset.zoom); render(); });
+document.getElementById('fit').onclick = () => {
+  zoom = Math.min(1, (document.body.clientWidth - 24) / 412);
+  render();
+};
+document.querySelectorAll('[data-ring]').forEach(b => b.onclick = () => { ring = b.dataset.ring; render(); });
+const fadeEl = document.getElementById('fade');
+fadeEl.value = fade;
+fadeEl.oninput = () => { fade = parseInt(fadeEl.value); render(); };
+render();
+</script>
+</body>
+</html>
