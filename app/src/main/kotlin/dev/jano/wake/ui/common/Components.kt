@@ -109,13 +109,9 @@ fun PrimaryButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (busy) {
-            // Background, like the label beside it: the fill is Success, and on Carbon's
-            // near-white accent an OnSurface spinner sits at about 1.05:1 — invisible.
-            CircularProgressIndicator(
-                Modifier.size(20.dp),
-                color = if (active) WakeColors.Background else WakeColors.OnSurfaceMuted,
-                strokeWidth = 2.dp,
-            )
+            // OnSurface, not Background: `active` is `enabled && !busy`, so a busy button
+            // is never the filled Success variant. The spinner always sits on Surface.
+            CircularProgressIndicator(Modifier.size(20.dp), color = WakeColors.OnSurface, strokeWidth = 2.dp)
             Spacer(Modifier.size(12.dp))
         } else if (icon != null) {
             Icon(icon, null, tint = if (active) WakeColors.Background else WakeColors.OnSurfaceMuted, modifier = Modifier.size(22.dp))
