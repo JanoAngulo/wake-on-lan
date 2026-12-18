@@ -41,6 +41,7 @@ fun SettingsScreen(
     message: String?,
     onDevices: () -> Unit,
     onAdvanced: () -> Unit,
+    onTheme: () -> Unit,
     onHelp: () -> Unit,
     onPrivacy: () -> Unit,
     onGuide: () -> Unit,
@@ -53,6 +54,8 @@ fun SettingsScreen(
             ListRow("Devices", "Add, edit, pair and group your PCs", WakeIcons.Power, onDevices)
             RowDivider()
             ListRow("Advanced", "Status checks and haptics", WakeIcons.Gear, onAdvanced)
+            RowDivider()
+            ListRow("Appearance", "Theme and colours", WakeIcons.Sleep, onTheme)
             RowDivider()
             ListRow("PC setup help", "If waking stops working", WakeIcons.Alert, onHelp)
             RowDivider()

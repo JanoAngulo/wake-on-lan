@@ -38,6 +38,7 @@ import dev.jano.wake.ui.settings.DevicesScreen
 import dev.jano.wake.ui.settings.PcSetupHelpScreen
 import dev.jano.wake.ui.settings.PrivacyScreen
 import dev.jano.wake.ui.settings.SettingsScreen
+import dev.jano.wake.ui.settings.ThemeScreen
 import dev.jano.wake.ui.settings.SettingsViewModel
 import dev.jano.wake.ui.settings.SetupGuideScreen
 import dev.jano.wake.ui.settings.UnlockSetupScreen
@@ -56,6 +57,7 @@ private object Routes {
     const val DEVICES = "settings/devices"
     const val DEVICE = "settings/device/{id}"
     const val ADVANCED = "settings/advanced"
+    const val THEME = "settings/theme"
     const val HELP = "settings/help"
     const val GUIDE = "settings/guide"
     const val PRIVACY = "settings/privacy"
@@ -139,6 +141,7 @@ fun WakeNavHost() {
                 message = message,
                 onDevices = { nav.navigate(Routes.DEVICES) },
                 onAdvanced = { nav.navigate(Routes.ADVANCED) },
+                onTheme = { nav.navigate(Routes.THEME) },
                 onHelp = { nav.navigate(Routes.HELP) },
                 onPrivacy = { nav.navigate(Routes.PRIVACY) },
                 onGuide = { nav.navigate(Routes.GUIDE) },
@@ -217,6 +220,7 @@ fun WakeNavHost() {
             }
         }
         composable(Routes.ADVANCED) { AdvancedScreen(store, { settingsVm.setPollMs(it) }, { settingsVm.setHaptics(it) }, { nav.popBackStack() }) }
+        composable(Routes.THEME) { ThemeScreen(store, { settingsVm.setTheme(it) }, { nav.popBackStack() }) }
         composable(Routes.HELP) { PcSetupHelpScreen { nav.popBackStack() } }
         composable(Routes.PRIVACY) { PrivacyScreen { nav.popBackStack() } }
         composable(Routes.GUIDE) {
