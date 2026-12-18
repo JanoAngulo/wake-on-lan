@@ -91,6 +91,8 @@ class SettingsViewModel(private val graph: AppGraph) : ViewModel() {
     fun setPollMs(ms: Long) = viewModelScope.launch { graph.repository.updateSettings { it.copy(pollMs = ms) } }
 
     fun setHaptics(on: Boolean) = viewModelScope.launch { graph.repository.updateSettings { it.copy(haptics = on) } }
+
+    fun setTheme(id: String) = viewModelScope.launch { graph.repository.updateSettings { it.copy(themeId = id) } }
 }
 
 /** UTF-8 without going through a String; the intermediate buffer is wiped. */

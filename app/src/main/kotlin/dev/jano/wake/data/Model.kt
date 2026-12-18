@@ -21,7 +21,12 @@ data class Device(
 data class Folder(val id: String, val name: String)
 
 @Serializable
-data class AppSettings(val pollMs: Long = 2_000, val haptics: Boolean = true)
+data class AppSettings(
+    val pollMs: Long = 2_000,
+    val haptics: Boolean = true,
+    /** A [dev.jano.wake.ui.theme.WakeThemeId] id. Defaulted so documents written before themes still parse. */
+    val themeId: String = "dusk",
+)
 
 @Serializable
 data class Store(

@@ -1,5 +1,7 @@
 package dev.jano.wake.data
 
+import dev.jano.wake.protocol.WakeJson
+import dev.jano.wake.ui.theme.WakeThemeId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -46,5 +48,18 @@ class DeviceRepositoryTest {
         repo.upsertDevice(pc)
         repo.upsertDevice(laptop)
         assertEquals("d1", repo.store.first().selectedId)
+    }
+
+    /**
+     * Every existing install has a stored document written before themes existed.
+     * It must still load, and it must land on Dusk.
+     */
+    @Test
+    fun storeWrittenBeforeThemesStillParsesAsDusk() {
+        val legacy = """{"devices":[],"folders":[],"settings":{"pollMs":2000,"haptics":true}}"""
+        val store = WakeJson.decodeFromString(Store.serializer(), legacy)
+        assertEquals(WakeThemeId.DUSK.id, store.settings.themeId)
+        assertEquals(2000L, store.settings.pollMs)
+        assertEquals(true, store.settings.haptics)
     }
 }
