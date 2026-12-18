@@ -105,8 +105,8 @@ fun Header(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(deviceName, style = WakeType.DeviceName, color = Color.White, maxLines = 1)
-                if (showChevron) Icon(WakeIcons.ChevronDown, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
+                Text(deviceName, style = WakeType.DeviceName, color = WakeColors.OnDome, maxLines = 1)
+                if (showChevron) Icon(WakeIcons.ChevronDown, null, tint = WakeColors.OnDome.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
             }
             Box(
                 modifier = Modifier
@@ -116,7 +116,7 @@ fun Header(
                     .semantics { contentDescription = "Settings" },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(WakeIcons.Gear, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(WakeIcons.Gear, contentDescription = null, tint = WakeColors.OnDome, modifier = Modifier.size(22.dp))
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -136,7 +136,7 @@ fun Header(
                 Text(
                     text,
                     style = WakeType.HeroCaption,
-                    color = Color.White,
+                    color = WakeColors.OnDome,
                     textAlign = TextAlign.Center,
                     // Not a live region: the waking timer changes every second. MainScreen announces
                     // state changes once instead (Presentation.announcement).
@@ -154,13 +154,13 @@ private fun LockedPill() {
         modifier = Modifier
             .heightIn(min = 30.dp)
             .background(WakeColors.Background.copy(alpha = 0.38f), WakeShapes.Pill)
-            .border(1.dp, Color.White.copy(alpha = 0.28f), WakeShapes.Pill)
+            .border(1.dp, WakeColors.OnDome.copy(alpha = 0.28f), WakeShapes.Pill)
             .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(WakeIcons.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-        Text("Locked", style = WakeType.Pill, color = Color.White, maxLines = 1)
+        Icon(WakeIcons.Lock, contentDescription = null, tint = WakeColors.OnDome, modifier = Modifier.size(16.dp))
+        Text("Locked", style = WakeType.Pill, color = WakeColors.OnDome, maxLines = 1)
     }
 }
 
@@ -174,31 +174,46 @@ private fun Hero(pc: PcState, description: String, reducedMotion: Boolean, hapti
         lighting -> tween(Motion.FOCAL_IN_MS, easing = Motion.EmphasizedDecelerate)
         else -> tween(Motion.FOCAL_OUT_MS, easing = Motion.EmphasizedAccelerate)
     }
-    val disc by animateColorAsState(
+    // The unlit disc is a two-stop gradient, and a brush cannot go through
+    // animateColorAsState. Animate both stops on one spec so they stay in step and the
+    // BUTTON-to-INDICATOR crossfade reads as it always has.
+    val discStart by animateColorAsState(
         when (style) {
-            HeroStyle.BUTTON, HeroStyle.ERROR -> WakeColors.HeroDisc
-            HeroStyle.INDICATOR -> WakeColors.Success.copy(alpha = 0.10f)
+            HeroStyle.BUTTON, HeroStyle.ERROR -> WakeColors.HeroDiscStart
+            HeroStyle.INDICATOR -> WakeColors.HeroOnFill
             HeroStyle.DIM -> Color.Transparent
-        }, spec, label = "disc",
+        }, spec, label = "discStart",
+    )
+    val discEnd by animateColorAsState(
+        when (style) {
+            HeroStyle.BUTTON, HeroStyle.ERROR -> WakeColors.HeroDiscEnd
+            HeroStyle.INDICATOR -> WakeColors.HeroOnFill
+            HeroStyle.DIM -> Color.Transparent
+        }, spec, label = "discEnd",
     )
     val border by animateColorAsState(
         when (style) {
-            HeroStyle.INDICATOR -> WakeColors.Success
+            HeroStyle.INDICATOR -> WakeColors.Ring
             HeroStyle.DIM -> WakeColors.Neutral.copy(alpha = 0.45f)
             else -> Color.Transparent
         }, spec, label = "border",
     )
     val ring by animateColorAsState(
         when (style) {
-            HeroStyle.BUTTON -> Color.White.copy(alpha = 0.12f)
+            HeroStyle.BUTTON -> WakeColors.OnDome.copy(alpha = 0.12f)
             HeroStyle.ERROR -> WakeColors.Warning.copy(alpha = 0.30f)
             else -> Color.Transparent
         }, spec, label = "ring",
     )
+    // On paper there is no glow to give, so a translucent ring outside stands in for one.
+    val halo by animateColorAsState(
+        if (lighting) WakeColors.Ring.copy(alpha = WakeColors.HeroHaloAlpha) else Color.Transparent,
+        spec, label = "halo",
+    )
     val iconTint by animateColorAsState(
         when (style) {
             HeroStyle.BUTTON, HeroStyle.ERROR -> WakeColors.HeroIcon
-            HeroStyle.INDICATOR -> WakeColors.SuccessText
+            HeroStyle.INDICATOR -> WakeColors.HeroOnIcon
             HeroStyle.DIM -> WakeColors.Neutral
         }, spec, label = "icon",
     )
@@ -225,18 +240,22 @@ private fun Hero(pc: PcState, description: String, reducedMotion: Boolean, hapti
                 val radius = size.minDimension / 2
                 if (glow > 0f) {
                     drawCircle(
-                        Brush.radialGradient(listOf(c.Success.copy(alpha = 0.30f), Color.Transparent), radius = radius * 1.5f),
+                        Brush.radialGradient(
+                            listOf(c.Ring.copy(alpha = c.HeroGlowAlpha), Color.Transparent),
+                            radius = radius * 1.5f,
+                        ),
                         radius = radius * 1.5f,
                         alpha = glow,
                     )
                 }
+                if (halo.alpha > 0f) drawCircle(halo, radius = radius + 7.dp.toPx(), style = Stroke(9.dp.toPx()))
                 drawCircle(ring, radius = radius + 5.dp.toPx(), style = Stroke(10.dp.toPx()))
                 if (spin != null) {
                     val arcRadius = radius + 11.dp.toPx()
                     val stroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round)
-                    drawCircle(Color.White.copy(alpha = 0.16f), radius = arcRadius, style = Stroke(4.dp.toPx()))
+                    drawCircle(c.OnDome.copy(alpha = 0.16f), radius = arcRadius, style = Stroke(4.dp.toPx()))
                     drawArc(
-                        Color.White, spin, 94f, false,
+                        c.OnDome, spin, 94f, false,
                         topLeft = Offset(center.x - arcRadius, center.y - arcRadius),
                         size = Size(2 * arcRadius, 2 * arcRadius),
                         style = stroke,
@@ -245,7 +264,7 @@ private fun Hero(pc: PcState, description: String, reducedMotion: Boolean, hapti
             }
             .scale(pressScale)
             .clip(CircleShape)
-            .background(disc)
+            .background(Brush.linearGradient(listOf(discStart, discEnd)))
             .border(3.dp, border, CircleShape)
             .then(
                 if (clickable) {
