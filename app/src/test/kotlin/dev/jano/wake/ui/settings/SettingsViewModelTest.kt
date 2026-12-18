@@ -17,8 +17,10 @@ import dev.jano.wake.main.PhoneNetReader
 import dev.jano.wake.main.Waker
 import dev.jano.wake.net.PhoneNet
 import dev.jano.wake.net.ProbeResult
+import dev.jano.wake.ui.theme.WakeThemeId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -147,5 +149,23 @@ class SettingsViewModelTest {
         vm.deleteDevice("d1")
         advanceUntilIdle()
         assertEquals(false, passwords.saved("d1"))
+    }
+
+    @Test
+    fun setThemePersistsTheChoice() = runTest(dispatcher) {
+        vm.setTheme(WakeThemeId.MOSS.id)
+        advanceUntilIdle()
+        assertEquals(WakeThemeId.MOSS.id, repo.store.first().settings.themeId)
+    }
+
+    @Test
+    fun setThemeLeavesTheOtherSettingsAlone() = runTest(dispatcher) {
+        repo.updateSettings { it.copy(pollMs = 5_000, haptics = false) }
+        vm.setTheme(WakeThemeId.ABYSS.id)
+        advanceUntilIdle()
+        val settings = repo.store.first().settings
+        assertEquals(WakeThemeId.ABYSS.id, settings.themeId)
+        assertEquals(5_000L, settings.pollMs)
+        assertEquals(false, settings.haptics)
     }
 }
