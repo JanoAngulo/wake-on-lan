@@ -74,7 +74,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val DangerFill = WakeColors.Danger.copy(alpha = 0.24f)
 private val TrackHeight = 60.dp
 private val ThumbInset = 4.dp
 private val ThumbSize = TrackHeight - ThumbInset * 2
@@ -113,6 +112,8 @@ fun SlideButton(
     // Stay red while the "sent" thumb sits at the end, even though the undo window has already disabled commands.
     val live = enabled || sent
     val content = if (live) WakeColors.Danger else WakeColors.OnSurfaceMuted
+    // drawBehind runs at draw time, where the composable getter cannot be read. Hoist.
+    val dangerFill = WakeColors.Danger.copy(alpha = 0.24f)
 
     suspend fun glide(to: Float, ms: Int = Motion.RETRACT_MS) =
         animate(offset, to, animationSpec = tween(ms, easing = Motion.Standard)) { value, _ -> offset = value }
@@ -144,7 +145,7 @@ fun SlideButton(
             .border(1.dp, if (live) WakeColors.DangerOutline else WakeColors.Outline, WakeShapes.Button)
             .drawBehind {
                 if (live) drawRoundRect(
-                    DangerFill,
+                    dangerFill,
                     size = Size(ThumbSize.toPx() + ThumbInset.toPx() * 2 + offset, size.height),
                     cornerRadius = CornerRadius(16.dp.toPx()),
                 )

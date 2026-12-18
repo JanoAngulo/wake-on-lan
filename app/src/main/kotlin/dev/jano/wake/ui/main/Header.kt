@@ -130,6 +130,9 @@ fun Header(
         label = "glow",
     )
 
+    // drawBehind runs at draw time, where the composable getter cannot be read. Hoist.
+    val c = WakeColors
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -137,12 +140,12 @@ fun Header(
             .drawBehind {
                 val start = Offset(size.width * 0.35f, 0f)
                 val end = Offset(size.width * 0.65f, size.height)
-                drawRect(Brush.linearGradient(listOf(WakeColors.HeaderOffStart, WakeColors.HeaderOffEnd), start, end))
-                drawRect(Brush.linearGradient(listOf(WakeColors.HeaderOnStart, WakeColors.HeaderOnEnd), start, end), alpha = onness.value)
+                drawRect(Brush.linearGradient(listOf(c.HeaderOffStart, c.HeaderOffEnd), start, end))
+                drawRect(Brush.linearGradient(listOf(c.HeaderOnStart, c.HeaderOnEnd), start, end), alpha = onness.value)
                 if (glow > 0f) {
                     drawRect(
                         Brush.radialGradient(
-                            listOf(WakeColors.Glow, Color.Transparent),
+                            listOf(c.Glow, Color.Transparent),
                             center = Offset(size.width / 2, size.height * 0.56f),
                             radius = size.width * 0.6f,
                         ),
@@ -275,6 +278,9 @@ private fun Hero(pc: PcState, description: String, reducedMotion: Boolean, hapti
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(if (pressed && clickable && !reducedMotion) 0.96f else 1f, tween(Motion.PRESS_MS), label = "press")
 
+    // drawBehind runs at draw time, where the composable getter cannot be read. Hoist.
+    val c = WakeColors
+
     Box(
         modifier = Modifier
             .size(148.dp)
@@ -282,7 +288,7 @@ private fun Hero(pc: PcState, description: String, reducedMotion: Boolean, hapti
                 val radius = size.minDimension / 2
                 if (glow > 0f) {
                     drawCircle(
-                        Brush.radialGradient(listOf(WakeColors.Success.copy(alpha = 0.30f), Color.Transparent), radius = radius * 1.5f),
+                        Brush.radialGradient(listOf(c.Success.copy(alpha = 0.30f), Color.Transparent), radius = radius * 1.5f),
                         radius = radius * 1.5f,
                         alpha = glow,
                     )
