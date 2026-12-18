@@ -16,8 +16,8 @@ android {
         applicationId = "dev.jano.wake"
         minSdk = 33
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Release signing comes from the git-ignored keystore.properties (see docs/RUNBOOK.md).
