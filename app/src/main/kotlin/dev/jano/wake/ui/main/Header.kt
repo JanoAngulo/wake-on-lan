@@ -2,7 +2,6 @@ package dev.jano.wake.ui.main
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -36,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,17 +43,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,21 +60,6 @@ import dev.jano.wake.ui.theme.WakeColors
 import dev.jano.wake.ui.theme.WakeShapes
 import dev.jano.wake.ui.theme.WakeType
 
-/** Bottom edge curves like the CSS `border-radius: 0 0 50% 50% / 0 0 40px 40px` in the prototype. */
-private object CurvedBottom : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val r = with(density) { 40.dp.toPx() }
-        val path = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(size.width, 0f)
-            lineTo(size.width, size.height - r)
-            arcTo(Rect(0f, size.height - 2 * r, size.width, size.height), 0f, 180f, false)
-            close()
-        }
-        return Outline.Generic(path)
-    }
-}
-
 enum class HeroStyle { BUTTON, ERROR, INDICATOR, DIM }
 
 fun heroStyleOf(pc: PcState): HeroStyle = when (pc) {
@@ -92,13 +69,10 @@ fun heroStyleOf(pc: PcState): HeroStyle = when (pc) {
     is PcState.Stopping, is PcState.Away, PcState.Checking -> HeroStyle.DIM
 }
 
-/** 0 = off header, 1 = fully lit; in-between states sit part way. */
-private fun onnessOf(pc: PcState): Float = when (pc) {
-    is PcState.On -> 1f
-    is PcState.Waking, is PcState.Stopping -> 0.45f
-    else -> 0f
-}
-
+/**
+ * The header's content only. Its gradient is drawn by MainScreen, because at
+ * DomeFraction 1.5 the gradient outgrows the header and has to reach over the cards.
+ */
 @Composable
 fun Header(
     deviceName: String,
@@ -112,47 +86,10 @@ fun Header(
     onOpenSettings: () -> Unit,
     onSwitchDevice: () -> Unit,
     locked: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
-    val onness = remember { Animatable(onnessOf(pc)) }
-    val target = onnessOf(pc)
-    LaunchedEffect(target) {
-        val rising = target > onness.value
-        val spec = when {
-            reducedMotion -> tween<Float>(Motion.REDUCED_MS)
-            rising -> tween(Motion.FOCAL_IN_MS, easing = Motion.EmphasizedDecelerate)
-            else -> tween(Motion.FOCAL_OUT_MS, easing = Motion.EmphasizedAccelerate)
-        }
-        onness.animateTo(target, spec)
-    }
-    val glow by animateFloatAsState(
-        if (pc is PcState.On) 1f else 0f,
-        if (reducedMotion) tween(Motion.REDUCED_MS) else tween(Motion.FOCAL_IN_MS, easing = Motion.EmphasizedDecelerate),
-        label = "glow",
-    )
-
-    // drawBehind runs at draw time, where the composable getter cannot be read. Hoist.
-    val c = WakeColors
-
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CurvedBottom)
-            .drawBehind {
-                val start = Offset(size.width * 0.35f, 0f)
-                val end = Offset(size.width * 0.65f, size.height)
-                drawRect(Brush.linearGradient(listOf(c.HeaderOffStart, c.HeaderOffEnd), start, end))
-                drawRect(Brush.linearGradient(listOf(c.HeaderOnStart, c.HeaderOnEnd), start, end), alpha = onness.value)
-                if (glow > 0f) {
-                    drawRect(
-                        Brush.radialGradient(
-                            listOf(c.Glow, Color.Transparent),
-                            center = Offset(size.width / 2, size.height * 0.56f),
-                            radius = size.width * 0.6f,
-                        ),
-                        alpha = glow,
-                    )
-                }
-            },
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
