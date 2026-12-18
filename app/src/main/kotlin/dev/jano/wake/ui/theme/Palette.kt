@@ -70,7 +70,6 @@ data class WakePalette(
     val Snackbar: Color get() = OnSurface
     val SnackbarText: Color get() = Background
 
-    val Glow: Color get() = Ring.copy(alpha = 0.30f)
 }
 
 private val Dusk = WakePalette(
