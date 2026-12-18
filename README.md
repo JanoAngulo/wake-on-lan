@@ -57,10 +57,26 @@ That's it. The same steps are in the app under **Settings → How to connect**.
 
 1. **Wake.** When the PC is off, tap the big power button.
 2. **Wait.** The ring spins while the PC boots, usually 20 to 40 seconds. If it hasn't answered after 90 seconds, the app tells you and offers to retry.
-3. **Use it.** Once the PC is on, the button turns into a green ring showing how long it's been up. **Sleep** and **Lock** work with a tap.
+3. **Use it.** Once the PC is on, the button turns into a lit ring showing how long it's been up — green in Dusk, the accent colour in the other themes. **Sleep** and **Lock** work with a tap.
 4. **Turn it off.** **Reboot** and **Shut down** need a slide to the end, so a stray tap or a scroll can't close your apps. You then get 3 seconds to tap **Undo**.
 
 Have more than one PC? Tap the PC name at the top to switch, or use **Settings** to add another one.
+
+## Themes
+
+Pick one under **Settings → Appearance**. The choice sticks.
+
+| Group | Themes |
+|---|---|
+| **Default** | **Dusk** — the navy the app has always used |
+| **Light** | **Daylight** — the same app by day |
+| **AMOLED** | **Midnight**, **Carbon**, **Abyss**, **Nebula**, **Ember**, **Moss** |
+
+The six AMOLED themes sit on pure black, so an OLED screen switches those pixels off instead of lighting them. Their header gradient dissolves into that black rather than stopping at an edge.
+
+Dusk is the default and is unchanged, so updating doesn't move you off it.
+
+Each theme is checked against the others for contrast before it ships: body and muted text, the status pills, the danger colours, and that the lit power ring still reads as "on" and stays well clear of the amber used for warnings.
 
 ## What it does
 
@@ -70,6 +86,7 @@ Have more than one PC? Tap the PC name at the top to switch, or use **Settings**
 - **Unlock with your fingerprint** (optional): the locked PC signs you in without typing your password
 - **Live status**: on, off, waking, locked, shutting down, with response time and uptime
 - **Several PCs**, folders and "Wake all"
+- **Eight themes**: the original Dusk, a light Daylight, and six true-black AMOLED themes
 - Works with TalkBack, large text and reduced motion
 
 ## Good to know
@@ -183,4 +200,4 @@ In a source checkout, **Install Wake Agent.cmd** builds and installs the jar ver
 | `app/` | Android app: Jetpack Compose UI, status logic, storage, fingerprint-gated password |
 | `credential-provider/` | C++ Windows credential provider for fingerprint unlock, with its tests |
 | `pc-setup/` | Install, update and uninstall script |
-| `docs/` | Design spec, implementation plan, clickable design prototype, runbook |
+| `docs/` | Design specs, implementation plans, clickable design and colour prototypes, runbook |
