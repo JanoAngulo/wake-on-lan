@@ -13,6 +13,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +35,16 @@ fun KeyValueCard(modifier: Modifier = Modifier, inset: Dp = 16.dp, content: @Com
         modifier = modifier
             .padding(horizontal = inset)
             .fillMaxWidth()
-            .background(WakeColors.Surface, WakeShapes.Card)
+            // Surface into Background rather than a flat fill: on pure black it gives the
+            // card depth for almost no lit pixels.
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(WakeColors.Surface, WakeColors.Background),
+                    start = Offset.Zero,
+                    end = Offset(0f, Float.POSITIVE_INFINITY),
+                ),
+                WakeShapes.Card,
+            )
             .border(1.dp, WakeColors.Outline, WakeShapes.Card),
         content = content,
     )
