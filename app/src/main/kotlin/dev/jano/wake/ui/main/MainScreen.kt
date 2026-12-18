@@ -1,5 +1,8 @@
 package dev.jano.wake.ui.main
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,12 +24,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +41,7 @@ import dev.jano.wake.main.MainUiState
 import dev.jano.wake.net.subnetOf
 import dev.jano.wake.status.PcState
 import dev.jano.wake.ui.icons.WakeIcons
+import dev.jano.wake.ui.theme.Motion
 import dev.jano.wake.ui.theme.WakeColors
 import dev.jano.wake.ui.theme.WakeType
 import kotlinx.coroutines.delay
@@ -75,9 +82,48 @@ fun MainScreen(state: MainUiState, actions: MainActions, nowMs: () -> Long = Sys
         lastAnnounced = announcement
     }
 
+    // The dome is drawn here, not in Header: at DomeFraction 1.5 it outgrows the header
+    // and reaches over the cards. drawBehind sits after verticalScroll so it paints in
+    // the scrolled content's space and travels with the page.
+    val palette = WakeColors
+    var headerHeightPx by remember { mutableIntStateOf(0) }
+    val onness = remember { Animatable(onnessOf(state.pc)) }
+    val onnessTarget = onnessOf(state.pc)
+    LaunchedEffect(onnessTarget) {
+        val rising = onnessTarget > onness.value
+        onness.animateTo(
+            onnessTarget,
+            when {
+                reducedMotion -> tween(Motion.REDUCED_MS)
+                rising -> tween(Motion.FOCAL_IN_MS, easing = Motion.EmphasizedDecelerate)
+                else -> tween(Motion.FOCAL_OUT_MS, easing = Motion.EmphasizedAccelerate)
+            },
+        )
+    }
+    val domeGlow by animateFloatAsState(
+        if (state.pc is PcState.On) 1f else 0f,
+        if (reducedMotion) tween(Motion.REDUCED_MS) else tween(Motion.FOCAL_IN_MS, easing = Motion.EmphasizedDecelerate),
+        label = "domeGlow",
+    )
+
     Box(Modifier.fillMaxSize().background(WakeColors.Background)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .drawBehind {
+                    val header = headerHeightPx.toFloat()
+                    drawDome(
+                        p = palette,
+                        heightPx = domeHeightPx(header, palette.DomeFraction),
+                        onness = onness.value,
+                        glow = domeGlow,
+                        heroCentreY = header * 0.53f,
+                    )
+                },
+        ) {
             Header(
+                modifier = Modifier.onSizeChanged { headerHeightPx = it.height },
                 deviceName = name,
                 showChevron = state.deviceCount >= 2,
                 pc = state.pc,
