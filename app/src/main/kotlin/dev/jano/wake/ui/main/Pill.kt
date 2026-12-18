@@ -25,16 +25,21 @@ import dev.jano.wake.ui.theme.WakeColors
 import dev.jano.wake.ui.theme.WakeShapes
 import dev.jano.wake.ui.theme.WakeType
 
-enum class PillKind(val color: Color) {
-    OK(WakeColors.SuccessText),
-    WARN(WakeColors.Warning),
-    NEUTRAL(WakeColors.Neutral),
-}
+/**
+ * No colour on the enum: constants are built when the class loads, long before a theme
+ * is chosen, so a captured colour would freeze the first palette into every pill.
+ */
+enum class PillKind { OK, WARN, NEUTRAL }
 
 /** Status pill: color always paired with a word (and optionally a symbol). */
 @Composable
 fun Pill(text: String, kind: PillKind, modifier: Modifier = Modifier, icon: ImageVector? = null, dot: Boolean = false) {
-    val color by animateColorAsState(kind.color, tween(Motion.CROSSFADE_MS), label = "pill")
+    val target = when (kind) {
+        PillKind.OK -> WakeColors.SuccessText
+        PillKind.WARN -> WakeColors.Warning
+        PillKind.NEUTRAL -> WakeColors.Neutral
+    }
+    val color by animateColorAsState(target, tween(Motion.CROSSFADE_MS), label = "pill")
     Row(
         modifier = modifier
             .heightIn(min = 30.dp)
