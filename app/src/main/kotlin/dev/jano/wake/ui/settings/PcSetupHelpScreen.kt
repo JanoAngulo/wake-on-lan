@@ -114,10 +114,10 @@ private fun ProblemCard(problem: Problem) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(36.dp).background(WakeColors.HeroDisc.copy(alpha = 0.12f), CircleShape),
+                Modifier.size(36.dp).background(WakeColors.Success.copy(alpha = 0.12f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(problem.icon, contentDescription = null, tint = WakeColors.HeroDisc, modifier = Modifier.size(20.dp))
+                Icon(problem.icon, contentDescription = null, tint = WakeColors.Success, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(problem.title, style = WakeType.RowValue, color = WakeColors.OnSurface)

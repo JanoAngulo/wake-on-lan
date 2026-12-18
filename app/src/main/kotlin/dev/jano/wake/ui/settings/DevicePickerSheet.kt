@@ -33,7 +33,7 @@ fun DevicePickerSheet(store: Store, onSelect: (String) -> Unit, onWakeAll: (Stri
                 val folder = store.folders.firstOrNull { it.id == folderId }
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(folder?.name ?: "Devices", style = WakeType.Section, color = WakeColors.OnSurfaceMuted, modifier = Modifier.weight(1f))
-                    if (folder != null) TextButton(onClick = { onWakeAll(folder.id); onDismiss() }) { Text("Wake all", style = WakeType.Button, color = WakeColors.HeroDisc) }
+                    if (folder != null) TextButton(onClick = { onWakeAll(folder.id); onDismiss() }) { Text("Wake all", style = WakeType.Button, color = WakeColors.Success) }
                 }
                 devices.forEach { device ->
                     ListRow(

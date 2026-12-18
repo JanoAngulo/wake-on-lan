@@ -307,8 +307,8 @@ fun TapButton(
             .scale(scale)
             .heightIn(min = 60.dp)
             .clip(WakeShapes.Button)
-            .background(if (filled) WakeColors.HeroDisc else WakeColors.Surface)
-            .border(1.dp, if (filled) WakeColors.HeroDisc else WakeColors.Outline, WakeShapes.Button)
+            .background(if (filled) WakeColors.Success else WakeColors.Surface)
+            .border(1.dp, if (filled) WakeColors.Success else WakeColors.Outline, WakeShapes.Button)
             .clickable(interaction, ripple(), enabled = active, role = Role.Button) {
                 haptics.press()
                 onClick()
