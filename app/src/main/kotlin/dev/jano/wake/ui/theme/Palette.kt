@@ -60,8 +60,6 @@ data class WakePalette(
 
     val HeroOnIcon: Color get() = heroOnIconOverride ?: SuccessText
 
-    /** Kept until the last reader of the old flat brand token moves to [Success]. */
-    val HeroDisc: Color get() = HeroDiscStart
 
     val NoticeContainer: Color get() = Warning.copy(alpha = 0.12f).compositeOver(Surface)
     val NoticeOutline: Color get() = Warning.copy(alpha = 0.28f).compositeOver(Surface)

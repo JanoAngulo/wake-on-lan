@@ -84,10 +84,10 @@ private fun FactRow(fact: Fact) {
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(32.dp).background(WakeColors.HeroDisc.copy(alpha = 0.12f), CircleShape),
+            Modifier.size(32.dp).background(WakeColors.Success.copy(alpha = 0.12f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(fact.icon, contentDescription = null, tint = WakeColors.HeroDisc, modifier = Modifier.size(18.dp))
+            Icon(fact.icon, contentDescription = null, tint = WakeColors.Success, modifier = Modifier.size(18.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(fact.title, style = WakeType.RowValue, color = WakeColors.OnSurface)

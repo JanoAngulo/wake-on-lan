@@ -102,7 +102,7 @@ fun PrimaryButton(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(WakeShapes.Button)
-            .background(if (active) WakeColors.HeroDisc else WakeColors.Surface)
+            .background(if (active) WakeColors.Success else WakeColors.Surface)
             .clickable(enabled = active, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.Center,
@@ -202,11 +202,11 @@ fun FormField(
             textStyle = WakeType.RowValue,
             shape = WakeShapes.Button,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = WakeColors.HeroDisc,
+                focusedBorderColor = WakeColors.Success,
                 unfocusedBorderColor = WakeColors.Outline,
-                focusedLabelColor = WakeColors.HeroDisc,
+                focusedLabelColor = WakeColors.Success,
                 unfocusedLabelColor = WakeColors.OnSurfaceMuted,
-                cursorColor = WakeColors.HeroDisc,
+                cursorColor = WakeColors.Success,
                 focusedTextColor = WakeColors.OnSurface,
                 unfocusedTextColor = WakeColors.OnSurface,
                 errorBorderColor = WakeColors.Danger,

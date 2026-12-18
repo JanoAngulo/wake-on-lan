@@ -99,10 +99,10 @@ internal fun StepRow(number: Int, step: Step) {
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(28.dp).background(WakeColors.HeroDisc.copy(alpha = 0.14f), CircleShape),
+            Modifier.size(28.dp).background(WakeColors.Success.copy(alpha = 0.14f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$number", style = WakeType.Pill, color = WakeColors.HeroDisc)
+            Text("$number", style = WakeType.Pill, color = WakeColors.Success)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(step.title, style = WakeType.RowValue, color = WakeColors.OnSurface)

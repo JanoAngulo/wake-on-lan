@@ -86,9 +86,9 @@ fun PairScreen(reply: DiscoveryReply, state: SetupUiState, onPair: (String) -> U
             textStyle = TextStyle(fontFamily = ManropeFamily, fontSize = 32.sp, letterSpacing = 8.sp, textAlign = TextAlign.Center, color = WakeColors.OnSurface),
             shape = WakeShapes.Button,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = WakeColors.HeroDisc, unfocusedBorderColor = WakeColors.Outline,
-                focusedLabelColor = WakeColors.HeroDisc, unfocusedLabelColor = WakeColors.OnSurfaceMuted,
-                cursorColor = WakeColors.HeroDisc, errorBorderColor = WakeColors.Danger, errorLabelColor = WakeColors.Danger,
+                focusedBorderColor = WakeColors.Success, unfocusedBorderColor = WakeColors.Outline,
+                focusedLabelColor = WakeColors.Success, unfocusedLabelColor = WakeColors.OnSurfaceMuted,
+                cursorColor = WakeColors.Success, errorBorderColor = WakeColors.Danger, errorLabelColor = WakeColors.Danger,
                 focusedContainerColor = WakeColors.Surface, unfocusedContainerColor = WakeColors.Surface, errorContainerColor = WakeColors.Surface,
             ),
             modifier = Modifier.fillMaxWidth(),
