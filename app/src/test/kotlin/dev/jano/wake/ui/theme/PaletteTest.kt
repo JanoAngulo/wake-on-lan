@@ -130,6 +130,26 @@ class PaletteTest {
     }
 
     @Test
+    fun `dusk keeps the exact notice colours it shipped with`() {
+        // Spec goal 4: Dusk looks exactly as it does today. Deriving the notice tint from
+        // Warning turns its warm olive into a cool blue-grey, so Dusk pins the originals.
+        val dusk = WakeThemeId.DUSK.palette
+        assertEquals(Color(0xFF2B2617), dusk.NoticeContainer, "Dusk notice container")
+        assertEquals(Color(0xFF4A3F1F), dusk.NoticeOutline, "Dusk notice outline")
+    }
+
+    @Test
+    fun `the dome runs as far as the spec says`() {
+        // Dusk and Daylight stop at the header and keep their curved edge. The AMOLED six
+        // dissolve past it; 1.3 was set after seeing 1.5 on a real device, where a header
+        // taller than the mockup's assumed 360dp carried the gradient further than intended.
+        for (theme in WakeThemeId.entries) {
+            val expected = if (theme.palette.DomeCurved) 1.0f else 1.3f
+            assertEquals(expected, theme.palette.DomeFraction, "${theme.label}: dome fraction")
+        }
+    }
+
+    @Test
     fun `an unknown or missing id falls back to dusk`() {
         assertEquals(WakeThemeId.DUSK, themeIdOrDefault("chartreuse"))
         assertEquals(WakeThemeId.DUSK, themeIdOrDefault(null))

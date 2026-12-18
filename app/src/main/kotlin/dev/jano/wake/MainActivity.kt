@@ -1,6 +1,7 @@
 package dev.jano.wake
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.SystemBarStyle
@@ -20,6 +21,8 @@ import dev.jano.wake.ui.WakeNavHost
 import dev.jano.wake.ui.main.DemoStates
 import dev.jano.wake.ui.main.MainActions
 import dev.jano.wake.ui.main.MainScreen
+import androidx.compose.ui.graphics.toArgb
+import dev.jano.wake.ui.theme.ThemeMirror
 import dev.jano.wake.ui.theme.WakeTheme
 import dev.jano.wake.ui.theme.systemBarsAreLight
 import dev.jano.wake.ui.theme.themeIdOrDefault
@@ -29,30 +32,32 @@ import kotlinx.coroutines.launch
 // FragmentActivity (still a ComponentActivity) because BiometricPrompt hosts its dialog in a fragment.
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Provisional: the stored theme is not readable yet. Dusk is the default and the
-        // most likely answer, so start on its dark bars and correct below once the store
-        // answers. Recreation re-runs onCreate, so this correction happens every time.
-        applyBarStyle(light = false)
+        // The window is painted before DataStore can answer, and onCreate runs again on
+        // every rotation and process death. The mirror is readable now, so frame zero is
+        // already the right colour instead of a flash of the XML background.
+        val mirror = ThemeMirror.of(this)
+        val startup = mirror.current()
         super.onCreate(savedInstanceState)
+        applyBarStyle(systemBarsAreLight(startup.palette))
+        window.setBackgroundDrawable(ColorDrawable(startup.palette.Background.toArgb()))
         if (BuildConfig.DEBUG && intent.getStringExtra("debugAction") == "discover") runNetworkCheck()
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demoState") else null
         val settings = AppGraph.get(this).repository.store.map { it.settings.themeId }
 
         setContent {
-            // null until the store answers. Painting a theme and then swapping reads as a
-            // flash, so hold the window on its background instead — one DataStore read.
-            val storedId by settings.collectAsStateWithLifecycle(initialValue = null)
-            val themeId = storedId?.let(::themeIdOrDefault)
+            // Starts on the mirror, so there is never a blank window or a wrong-colour
+            // frame, then follows the store once it answers.
+            val storedId by settings.collectAsStateWithLifecycle(initialValue = startup.id)
+            val themeId = themeIdOrDefault(storedId)
 
             LaunchedEffect(themeId) {
-                if (themeId != null) applyBarStyle(systemBarsAreLight(themeId.palette))
+                applyBarStyle(systemBarsAreLight(themeId.palette))
+                mirror.sync(themeId.id)
             }
 
-            if (themeId != null) {
-                WakeTheme(themeId) {
-                    val demoState = demo?.let { DemoStates.of(it, System.currentTimeMillis()) }
-                    if (demoState != null) MainScreen(demoState, noActions) else WakeNavHost()
-                }
+            WakeTheme(themeId) {
+                val demoState = demo?.let { DemoStates.of(it, System.currentTimeMillis()) }
+                if (demoState != null) MainScreen(demoState, noActions) else WakeNavHost()
             }
         }
     }

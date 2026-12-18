@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -87,6 +89,7 @@ fun MainScreen(state: MainUiState, actions: MainActions, nowMs: () -> Long = Sys
     // the scrolled content's space and travels with the page.
     val palette = WakeColors
     var headerHeightPx by remember { mutableIntStateOf(0) }
+    val statusBarInsetPx = WindowInsets.statusBars.getTop(LocalDensity.current)
     val onness = remember { Animatable(onnessOf(state.pc)) }
     val onnessTarget = onnessOf(state.pc)
     LaunchedEffect(onnessTarget) {
@@ -112,13 +115,12 @@ fun MainScreen(state: MainUiState, actions: MainActions, nowMs: () -> Long = Sys
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .drawBehind {
-                    val header = headerHeightPx.toFloat()
                     drawDome(
                         p = palette,
-                        heightPx = domeHeightPx(header, palette.DomeFraction),
+                        heightPx = domeHeightPx(headerHeightPx.toFloat(), palette.DomeFraction),
                         onness = onness.value,
                         glow = domeGlow,
-                        heroCentreY = header * 0.53f,
+                        heroCentreY = heroCentreYPx(statusBarInsetPx.toFloat(), 1.dp.toPx()),
                     )
                 },
         ) {

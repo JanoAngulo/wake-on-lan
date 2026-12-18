@@ -16,6 +16,15 @@ class DomeTest {
     }
 
     @Test
+    fun `the hero centre is a fixed offset below the status bar`() {
+        // 56dp top bar + 20dp spacer + 74dp half-hero = 150dp under the inset. It takes no
+        // header height on purpose: a wrapping caption grows the header below the hero, so
+        // anchoring the glow to a fraction of the header walks it off the ring.
+        assertEquals(570f, heroCentreYPx(statusBarInsetPx = 120f, oneDpPx = 3f))
+        assertEquals(600f, heroCentreYPx(statusBarInsetPx = 150f, oneDpPx = 3f))
+    }
+
+    @Test
     fun `the ramp holds clear then reaches opaque at the bottom`() {
         assertEquals(0f, rampAlphaAt(0f))
         assertEquals(0f, rampAlphaAt(0.24f))

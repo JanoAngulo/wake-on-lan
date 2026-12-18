@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      Dusk's background, and deliberately not black. This is painted before Compose runs,
-      so it is the colour of the first frame for every theme. Dusk is the default and the
-      most likely theme; black would look like the obvious choice for an AMOLED change and
-      would flash dark under Dusk and Daylight alike.
+      Dusk's background. MainActivity replaces this in onCreate with the chosen theme's
+      background, read synchronously from ThemeMirror, so this value only shows on the
+      very first launch of a fresh install — which starts on Dusk anyway. Do not "fix" it
+      to black: that would flash dark under Dusk and Daylight.
     -->
     <color name="wake_background">#FF0F1728</color>
     <color name="ic_launcher_background">#FF1C2C55</color>
